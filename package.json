@@ -1,0 +1,31 @@
+{
+  "name": "careloop-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev:gateway": "nodemon --watch services/gateway/src -e ts --exec \"tsx services/gateway/src/index.ts\"",
+    "dev:auth": "nodemon --watch services/auth-service/src -e ts --exec \"tsx services/auth-service/src/index.ts\"",
+    "dev:appointment": "nodemon --watch services/appointment-service/src -e ts --exec \"tsx services/appointment-service/src/index.ts\"",
+    "dev:intake": "nodemon --watch services/intake-service/src -e ts --exec \"tsx services/intake-service/src/index.ts\"",
+    "dev:websocket": "nodemon --watch services/websocket-service/src -e ts --exec \"tsx services/websocket-service/src/index.ts\"",
+    "dev:notification": "nodemon --watch services/notification-service/src -e ts --exec \"tsx services/notification-service/src/index.ts\"",
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:appointment\" \"npm run dev:intake\" \"npm run dev:websocket\" \"npm run dev:notification\"",
+    "build": "npm run build -w packages/shared-common && npm run build -w packages/shared-db"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.20.0",
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.4",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

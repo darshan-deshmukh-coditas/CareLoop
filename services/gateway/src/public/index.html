@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareLoop — Intelligent Patient Coordination Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="app" class="loading">
+    <!-- Header -->
+    <header class="app-header hidden" id="appHeader">
+      <div class="logo">
+        <i class="fa-solid fa-circle-nodes logo-icon"></i>
+        <span>Care<span class="highlight">Loop</span></span>
+      </div>
+      <div class="header-right">
+        <!-- Notification Area -->
+        <div class="notification-wrapper" id="notifWrapper">
+          <button class="notif-btn" id="notifBtn">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge hidden" id="notifBadge">0</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notifDropdown">
+            <div class="notif-header">
+              <h3>Notifications</h3>
+              <button class="mark-read-btn" id="markAllRead">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div class="empty-notif">No new notifications</div>
+            </div>
+          </div>
+        </div>
+        <!-- User Profile -->
+        <div class="user-profile-menu">
+          <div class="profile-info" id="profileTrigger">
+            <img src="/uploads/default-avatar.svg" alt="Avatar" class="avatar" id="headerAvatar">
+            <div class="user-meta">
+              <span class="username" id="headerUsername">Loading...</span>
+              <span class="role-badge" id="headerRole">Patient</span>
+            </div>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </div>
+          <div class="profile-dropdown hidden" id="profileDropdown">
+            <button class="dropdown-item" id="openProfileSettings"><i class="fa-regular fa-user"></i> My Profile</button>
+            <button class="dropdown-item logout" id="logoutBtn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="app-main">
+      <!-- 1. LOGIN PORTAL -->
+      <section class="auth-section" id="authSection">
+        <div class="auth-card">
+          <div class="auth-brand">
+            <i class="fa-solid fa-circle-nodes"></i>
+            <h1>Welcome to CareLoop</h1>
+            <p>Intelligent coordination and appointment dispatching</p>
+          </div>
+          
+          <form class="auth-form" id="loginForm" method="post" onsubmit="return false;">
+            <!-- Phase 1: Email Input -->
+            <div class="form-group" id="emailGroup">
+              <label for="loginEmail">Email Address</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input type="email" id="loginEmail" placeholder="name@clinic.com" required autocomplete="email">
+              </div>
+              <p class="input-help">We'll send a 6-digit passcode to verify your login.</p>
+            </div>
+
+            <!-- Phase 2: OTP Input (Hidden initially) -->
+            <div class="form-group hidden" id="otpGroup">
+              <label for="loginOtp">Verification Code</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input type="text" id="loginOtp" placeholder="123456" maxlength="6" pattern="\d{6}" autocomplete="one-time-code">
+              </div>
+              <p class="input-help">Check your email inbox (and outbox logs) for the passcode.</p>
+              <button type="button" class="back-email-btn" id="backToEmail"><i class="fa-solid fa-arrow-left"></i> Change email</button>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" id="authSubmitBtn">
+              <span>Send Passcode</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+          <div id="authError" class="auth-error-msg hidden"></div>
+        </div>
+      </section>
+
+      <!-- 2. PATIENT DASHBOARD -->
+      <section class="portal-section hidden" id="patientPortal">
+        <div class="dashboard-header">
+          <div>
+            <h1 class="welcome-heading">Welcome back, <span class="patient-name">Patient</span></h1>
+            <p class="subtitle">Request and track your care coordinates</p>
+          </div>
+          <button class="action-btn primary" id="openNewRequestBtn"><i class="fa-solid fa-plus"></i> New Request</button>
+        </div>
+
+        <!-- Patient Stats -->
+        <div class="dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-icon pending"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-details">
+              <span class="value" id="patStatPending">0</span>
+              <span class="label">Pending Reviews</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon scheduled"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="stat-details">
+              <span class="value" id="patStatScheduled">0</span>
+              <span class="label">Scheduled Slots</span>
+            </div>
+          </div>
+          <div class="stat-card font-semibold">
+            <div class="stat-icon total"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="stat-details">
+              <span class="value" id="patStatTotal">0</span>
+              <span class="label">Total Requests</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-grid">
+          <!-- Request list -->
+          <div class="grid-card main-list-card">
+            <div class="card-header">
+              <h2>My Care Requests</h2>
+            </div>
+            <div class="list-container" id="patientRequestList">
+              <div class="loading-placeholder"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching your requests...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. COORDINATOR DASHBOARD -->
+      <section class="portal-section hidden" id="coordinatorPortal">
+        <div class="dashboard-header">
+          <div>
+            <h1 class="welcome-heading">Care Coordinator Queue</h1>
+            <p class="subtitle">Triage and schedule incoming requests</p>
+          </div>
+          <div class="queue-filters">
+            <label for="priorityFilter">Triage: </label>
+            <select id="priorityFilter" class="filter-select">
+              <option value="all">All Priorities</option>
+              <option value="urgent">Urgent</option>
+              <option value="soon">Soon</option>
+              <option value="routine">Routine</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Coordinator Queue Grid -->
+        <div class="queue-split-layout">
+          <!-- Left side Queue list -->
+          <div class="grid-card queue-list-card">
+            <div class="card-header">
+              <h2>Active Coordinator Queue</h2>
+            </div>
+            <div class="list-container" id="coordinatorQueueList">
+              <div class="loading-placeholder"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching incoming queue...</div>
+            </div>
+          </div>
+
+          <!-- Right side Intake details -->
+          <div class="grid-card details-view-card empty" id="queueDetailsPane">
+            <div class="details-empty-state">
+              <i class="fa-regular fa-folder-open"></i>
+              <h3>Select a Request</h3>
+              <p>Click on any request in the queue to inspect the Intelligent Intake Panel, view documents, chat, or schedule.</p>
+            </div>
+            <div class="details-content hidden" id="queueDetailsContent">
+              <!-- Loaded request details goes here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ADMIN DASHBOARD -->
+      <section class="portal-section hidden" id="adminPortal">
+        <div class="dashboard-header">
+          <div>
+            <h1 class="welcome-heading">Admin Configuration Console</h1>
+            <p class="subtitle">Manage user accounts and audit platform activities</p>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <!-- User creation form -->
+          <div class="grid-card">
+            <div class="card-header">
+              <h2>Register New Workspace Account</h2>
+            </div>
+            <form id="adminUserRegisterForm" class="admin-form">
+              <div class="form-group">
+                <label for="regName">FullName</label>
+                <div class="input-wrapper">
+                  <i class="fa-regular fa-user input-icon"></i>
+                  <input type="text" id="regName" placeholder="Dr. Sarah Jenkins" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="regEmail">Email Address</label>
+                <div class="input-wrapper">
+                  <i class="fa-regular fa-envelope input-icon"></i>
+                  <input type="email" id="regEmail" placeholder="s.jenkins@clinic.com" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="regRole">Platform Role</label>
+                <select id="regRole" class="form-select" required>
+                  <option value="patient">Patient</option>
+                  <option value="coordinator">Coordinator</option>
+                  <option value="admin">Administrator</option>
+                </select>
+              </div>
+              <button type="submit" class="admin-submit-btn">Register and Invite <i class="fa-solid fa-paper-plane"></i></button>
+              <div id="adminRegSuccess" class="form-success-msg hidden">Account created successfully!</div>
+              <div id="adminRegError" class="form-error-msg hidden"></div>
+            </form>
+          </div>
+
+          <!-- Account list -->
+          <div class="grid-card">
+            <div class="card-header">
+              <h2>Platform Accounts Directory</h2>
+            </div>
+            <div class="list-container admin-user-list" id="adminUserList">
+              <div class="loading-placeholder"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching active accounts...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal 1: Submit Request -->
+    <div class="modal-overlay hidden" id="requestModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Create New Care Request</h2>
+          <button class="close-modal-btn" id="closeRequestModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="submitRequestForm">
+          <div class="form-group">
+            <label for="reqApptType">Required Appointment Specialization</label>
+            <input type="text" id="reqApptType" placeholder="e.g. Cardiology, Dental, General Consultation" required>
+          </div>
+          <div class="form-group">
+            <label for="reqDesc">Symptoms / Reason for Appointment (minimum 10 chars)</label>
+            <textarea id="reqDesc" placeholder="Please describe what you are experiencing. Mention if you have a referral letter, scans, or insurance cards to attach." rows="4" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Attachments (Referrals, Insurance, Reports)</label>
+            <div class="file-upload-zone" id="uploadZone">
+              <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+              <p>Drag and drop files here, or <span>browse local files</span></p>
+              <input type="file" id="reqFile" class="hidden" multiple>
+            </div>
+            <div class="uploaded-files-list" id="uploadedFilesList"></div>
+          </div>
+          <button type="submit" class="modal-submit-btn" id="submitRequestBtn">Submit Care Request <i class="fa-solid fa-check"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal 2: Reschedule Request -->
+    <div class="modal-overlay hidden" id="rescheduleModal">
+      <div class="modal-card small">
+        <div class="modal-header">
+          <h2>Request Reschedule</h2>
+          <button class="close-modal-btn" id="closeRescheduleModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="rescheduleForm">
+          <input type="hidden" id="reschRequestId">
+          <div class="form-group">
+            <label for="reschTime">Proposed Date/Time</label>
+            <input type="datetime-local" id="reschTime" required>
+          </div>
+          <div class="form-group">
+            <label for="reschReason">Reason for Rescheduling</label>
+            <textarea id="reschReason" placeholder="Please explain why you need to reschedule this appointment." rows="3" required></textarea>
+          </div>
+          <button type="submit" class="modal-submit-btn">Submit Request <i class="fa-solid fa-clock-rotate-left"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal 3: Profile Settings -->
+    <div class="modal-overlay hidden" id="profileModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>User Profile Settings</h2>
+          <button class="close-modal-btn" id="closeProfileModal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="profileForm">
+          <div class="profile-settings-layout">
+            <div class="avatar-edit-pane">
+              <img src="/uploads/default-avatar.svg" id="profileModalAvatar" alt="Avatar" class="profile-large-avatar">
+              <label for="avatarUploadInput" class="avatar-upload-label"><i class="fa-solid fa-camera"></i> Change Picture</label>
+              <input type="file" id="avatarUploadInput" class="hidden" accept="image/*">
+            </div>
+            <div class="details-edit-pane">
+              <div class="form-group">
+                <label for="profileModalName">Full Name</label>
+                <input type="text" id="profileModalName" required>
+              </div>
+              <div class="form-group">
+                <label>Email Address (read-only)</label>
+                <input type="text" id="profileModalEmail" readonly disabled style="opacity: 0.7;">
+              </div>
+              
+              <!-- Patient profile documents section -->
+              <div class="form-group" id="profileDocsGroup">
+                <label>My Saved Profile Documents (Insurance/ID)</label>
+                <div class="profile-docs-upload-row">
+                  <input type="file" id="profileDocInput" class="hidden">
+                  <button type="button" class="action-btn secondary" id="profileDocTriggerBtn"><i class="fa-solid fa-upload"></i> Upload Card/ID</button>
+                </div>
+                <div class="profile-docs-list" id="profileDocsList">
+                  <div class="empty-docs-msg">No saved documents. Upload cards to auto-attach them.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="modal-submit-btn">Save Profile Changes <i class="fa-solid fa-floppy-disk"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Floating Global Toast -->
+    <div class="toast-notification hidden" id="toast">
+      <div class="toast-content">
+        <i class="fa-solid fa-circle-info toast-icon"></i>
+        <span class="toast-message">Message text</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io library -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Main application logic -->
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "notification-service",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.609.0",
+    "dotenv": "^17.4.2",
+    "ioredis": "^5.4.1",
+    "shared-common": "workspace:*",
+    "shared-db": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.5.3"
+  }
+}
